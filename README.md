@@ -1,5 +1,7 @@
 # FringeLab
 
+**[Open the live spectrometer · 在线实验](https://luyan3.github.io/fringe-lab/)**
+
 **Can a chip with 16 detector pairs resolve a doublet?** Change the interferometer count, watch the signed readouts move, then reconstruct a spectrum with or without phase calibration.
 
 [中文指南](docs/zh-CN.md) · 片上傅里叶变换光谱仪仿真实验。可导入光谱，切换矩阵校准，对比平滑与稀疏重建。所有计算在本机完成。
