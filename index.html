@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Experiment with a silicon photonic Fourier transform spectrometer and reconstruct spectra from noisy balanced MZI signals, entirely in your browser.">
+  <title>FringeLab · Silicon photonic spectrometer</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="optics.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="plots.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><img src="icon.svg" width="36" height="36" alt="">FringeLab</div>
+    <span class="sub" data-t="subtitle"></span>
+    <nav>
+      <button id="lang"></button>
+      <button id="guide" class="with-icon"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><span data-t="guide"></span></button>
+      <button class="primary with-icon" id="export"><svg viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15 17 10M4 16V21H20V16"/></svg><span data-t="export"></span></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <aside class="card">
+      <section>
+        <h2><i>01</i><span data-t="source"></span>
+          <button id="reset" class="plain with-icon"><svg viewBox="0 0 24 24"><path d="M4 5V11H10 M4 11 A8.4 8.4 0 1 1 6 18"/></svg><span data-t="reset"></span></button>
+        </h2>
+        <div class="presets" id="kind"></div>
+        <label class="file with-icon"><svg viewBox="0 0 24 24"><path d="M12 16V3M7 8L12 3 17 8M4 16V21H20V16"/></svg><span id="filename" data-t="import"></span>
+          <input type="file" id="file" accept=".csv,text/csv">
+        </label>
+        <p id="problem" role="alert" hidden></p>
+        <div class="slider" id="spacingRow"><label for="spacing" data-t="spacing"></label><output for="spacing"></output>
+          <input id="spacing" type="range" min="0.1" max="5.6" step="0.02">
+        </div>
+      </section>
+      <section>
+        <h2><i>02</i><span data-t="array"></span></h2>
+        <div class="setting"><span data-t="count"></span><span class="dim" id="length"></span></div>
+        <div class="tabs" id="count"></div>
+        <div class="slider"><label for="jitter" data-t="phase"></label><output for="jitter"></output>
+          <input id="jitter" type="range" min="0" max="60" step="1">
+        </div>
+        <div class="slider"><label for="noise" data-t="noise"></label><output for="noise"></output>
+          <input id="noise" type="range" min="0" max="4" step="0.05">
+        </div>
+        <div class="seedline"><span class="mono" id="seed"></span>
+          <button id="resample" class="plain with-icon"><svg viewBox="0 0 24 24"><path d="M3 6H6C11 6 11 18 17 18H21M17 14L21 18 17 22M3 18H6Q8 18 10 15M14 8Q15 6 17 6H21M17 2L21 6 17 10"/></svg><span data-t="random"></span></button>
+        </div>
+      </section>
+      <section>
+        <h2><i>03</i><span data-t="recovery"></span></h2>
+        <div class="setting"><label for="calibrated" data-t="calibration"></label>
+          <input type="checkbox" id="calibrated" role="switch">
+        </div>
+        <div class="tabs" id="method"></div>
+        <div class="slider"><label for="strength" data-t="strength"></label><output for="strength"></output>
+          <input id="strength" type="range" min="0" max="100" step="1">
+        </div>
+      </section>
+    </aside>
+    <article>
+      <div class="card spectra">
+        <div class="heading">
+          <div><div class="kicker"><b></b><span data-t="simulation"></span></div><h1 data-t="spectrum"></h1></div>
+          <div class="legend">
+            <button class="plain" id="truth"><span class="sample reference"></span><span data-t="truth"></span></button>
+            <span><span class="sample"></span><span data-t="recovered"></span></span>
+          </div>
+        </div>
+        <div class="plot" id="plot">
+          <canvas id="spectrum" role="img" aria-describedby="stats"></canvas>
+          <output id="tooltip" class="tip" hidden></output>
+        </div>
+        <div id="stats" aria-live="polite">
+          <div><span data-t="error"></span><strong id="error"></strong></div>
+          <div><span data-t="peak"></span><strong id="peak"></strong></div>
+          <div><span data-t="rms"></span><strong id="rms"></strong></div>
+          <div><span data-t="maxDelay"></span><strong id="delay"></strong></div>
+        </div>
+      </div>
+      <div class="panels">
+        <div class="card panel">
+          <div class="panel-title"><h2 data-t="matrix"></h2><span class="mono" id="dimension"></span></div>
+          <div class="mini"><canvas id="matrix" role="img"></canvas></div>
+          <div class="caption"><span data-t="response"></span><span class="scale">−1 <b></b> +1</span></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-title"><h2 data-t="interferogram"></h2><span class="mono" id="channel"></span></div>
+          <div class="mini"><canvas id="measured" role="img"></canvas></div>
+          <div class="caption"><span data-t="balanced"></span><span class="mono" id="reading"></span></div>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="wrap"><span data-t="footer"></span><span>FringeLab · v1.0</span></footer>
+  <dialog id="docs">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 data-t="guide"></h2><div id="instructions"></div>
+  </dialog>
+  <dialog id="save">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 data-t="export"></h2>
+    <p data-t="exportText"></p>
+    <div id="files"></div>
+  </dialog>
+</body>
+</html>
