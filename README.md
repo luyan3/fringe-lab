@@ -29,14 +29,16 @@ Each row compares 100 simulated devices with and without exact calibration. A pa
 
 | MZIs | Design matrix | Calibrated matrix | Lower error after calibration |
 | ---: | ---: | ---: | ---: |
-| 16 | 67.54% | 56.79% | 97/100 |
-| 32 | 36.77% | 12.89% | 100/100 |
-| 48 | 32.83% | 8.81% | 100/100 |
-| 64 | 31.40% | 2.87% | 100/100 |
-| 96 | 30.23% | 1.82% | 100/100 |
-| 128 | 29.93% | 1.81% | 100/100 |
+| 16 | 67.79% | 56.89% | 98/100 |
+| 32 | 35.80% | 12.97% | 100/100 |
+| 48 | 32.55% | 8.77% | 100/100 |
+| 64 | 30.41% | 2.81% | 100/100 |
+| 96 | 29.37% | 1.80% | 100/100 |
+| 128 | 29.24% | 1.80% | 100/100 |
 
-These values describe one forward model and inversion procedure. They are not measurements of a fabricated chip. A different source, prior or calibration error can change the result.
+These are simulations using Mulberry32 with Box–Muller sampling and separate seed streams for phase and readout noise. A different source, prior or calibration error can change the result.
+
+The Node API exposes `matrix`, `measure` and `invert` for experiments with this chip model. The inverse solver's fixed step uses a bound on these particular cosine rows. Arbitrary measured matrices require a new bound. JSON files from the first prototype used another generator. Replay checks those files against the archived measurements.
 
 With Node.js 20+ and no packages, run the tests, reproduce this table, or check a browser export with
 

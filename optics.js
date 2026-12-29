@@ -8,11 +8,15 @@
   const axis = Array.from({ length: BINS }, (_, j) =>
     1 / (1 / LO - ((j + 0.5) / BINS) * (1 / LO - 1 / HI)));
 
+  // Mulberry32 mixes all seed bits before the first Box–Muller draw.
+  // Adjacent device seeds must not force similar first-channel errors.
   function normal(seed) {
     let s = seed >>> 0;
     function random() {
-      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-      return (s + 0.5) / 4294967296;
+      s = (s + 0x6d2b79f5) >>> 0;
+      let z = Math.imul(s ^ (s >>> 15), s | 1);
+      z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      return ((z ^ (z >>> 14)) >>> 0) / 4294967296 + 0.5 / 4294967296;
     }
     return () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
   }
@@ -85,12 +89,19 @@
   function project(A, x) {
     return Float64Array.from(A, row => dot(row, x));
   }
+  function measure(A, input, noise, seed) {
+    if (input.length !== BINS || !Number.isFinite(noise) || noise < 0) throw new RangeError("signal");
+    const gaussian = normal(seed ^ 0xa6b3e629);
+    return project(A, input).map(x => x + noise / 100 * gaussian());
+  }
   function distance(a, b) {
     let d = 0;
     for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2;
     return Math.sqrt(d);
   }
   // Nonnegative FISTA on ||Ax-y||²/(2M) plus a slope or sparsity penalty.
+  // Only use the response family from matrix(). Other instruments can require
+  // a different Lipschitz bound and therefore a different step size.
   function invert(A, y, method = "smooth", strength = 25, limit = 240) {
     if (!["smooth", "sparse"].includes(method) || !(strength >= 0 && strength <= 100) ||
         !Number.isInteger(limit) || limit < 1 || !A.length || y.length !== A.length ||
@@ -131,15 +142,14 @@
     const truth = normalize(input);
     const actual = matrix(count, jitter, seed);
     const assumed = calibrated ? actual : matrix(count, 0, seed);
-    const gaussian = normal(seed ^ 0xa6b3e629);
-    const measured = project(actual, truth).map(x => x + noise / 100 * gaussian());
+    const measured = measure(actual, truth, noise, seed);
     const { x, iterations } = invert(assumed, measured, method, strength);
     const fitted = project(assumed, x);
     return { truth, actual, assumed, measured, fitted, x, iterations,
       error: distance(x, truth) / Math.sqrt(dot(truth, truth)),
       residual: distance(fitted, measured) / Math.sqrt(count) };
   }
-  const api = { BINS, LO, HI, axis, step, bandwidth, source, fromCSV, matrix, project, invert, simulate };
+  const api = { BINS, LO, HI, axis, step, bandwidth, source, fromCSV, matrix, project, measure, invert, simulate };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Optics = api;
 })(globalThis);

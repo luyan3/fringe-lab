@@ -146,7 +146,7 @@ function save(id) {
   const asCSV = rows => rows.map(r => r.join(",")).join("\r\n") + "\r\n";
   let payload;
   if (id === "settings") {
-    payload = JSON.stringify({ version: 1, ...state, wavelength_nm: O.axis, ...data },
+    payload = JSON.stringify({ version: 1, generator: "mulberry32", ...state, wavelength_nm: O.axis, ...data },
       (_, v) => ArrayBuffer.isView(v) ? Array.from(v) : v, 2);
   } else if (id === "spectra") {
     payload = asCSV([["wavelength_nm","input_fraction","recovered_fraction"],
@@ -155,7 +155,7 @@ function save(id) {
     payload = asCSV([["channel","imbalance_um","measured","fitted"],
       ...data.actual.map((_, i) => [i, i * O.step, data.measured[i], data.fitted[i]])]);
   } else {
-    payload = asCSV([["channel_nm", ...O.axis], ...data.actual.map((v, i) => [i, ...v])]);
+    payload = asCSV([["channel", ...O.axis], ...data.actual.map((v, i) => [i, ...v])]);
   }
   const json = id === "settings", a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([payload], { type: json ? "application/json" : "text/csv" }));

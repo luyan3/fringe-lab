@@ -47,13 +47,29 @@ test("calibration improves the fixed doublet example without modifying readings"
   const cal = o.simulate(defaults);
   const ideal = o.simulate({...defaults,calibrated:false});
   assert.deepEqual(cal.measured,ideal.measured);
-  assert.ok(cal.error < 0.03 && ideal.error > 0.25);
+  assert.ok(cal.error < 0.03 && ideal.error > 0.20);
   assert.notDeepEqual(cal.measured,o.simulate({...defaults,seed:18}).measured);
 });
 test("changing channel count preserves the common prefix, including noise", () => {
   const small = o.simulate({...defaults,count:16}), large = o.simulate(defaults);
   assert.deepEqual(small.actual,large.actual.slice(0,16));
   assert.deepEqual(small.measured,large.measured.slice(0,16));
+});
+test("consecutive chip seeds preserve the first channels' Gaussian scales", () => {
+  const noise = [], phases = [];
+  for (let seed = 1; seed <= 2048; seed++) {
+    const A = o.matrix(2,10,seed);
+    const y = o.measure(A,defaults.input,1,seed);
+    noise.push((y[0]-1)*100);
+    // For k=1, columns 0 and M/2 differ by pi/2, recovering the phase.
+    const phi = Math.atan2(-A[1][o.BINS/2],A[1][0]) - Math.PI/(2*o.BINS);
+    phases.push(phi*180/(Math.PI*10));
+  }
+  for (const values of [noise,phases]) {
+    near(sum(values)/values.length,0,0.07);
+    near(Math.sqrt(sum(values.map(v=>v*v))/values.length),1,0.07);
+  }
+  near(sum(noise.map((v,i)=>v*phases[i]))/noise.length,0,0.07);
 });
 test("the two nonnegative recovery penalties have distinct effects", () => {
   const smooth = o.simulate({...defaults,count:16});
