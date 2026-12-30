@@ -21,6 +21,8 @@ Download the repository, extract it and open **[index.html](index.html)** in a c
 
 [Why the display used to show zero](https://github.com/luyan3/fringe-lab/issues/1) · [读出残差接近零，光谱为什么还会差这么多？](docs/zh-CN.md#读出残差和光谱误差)
 
+[How much power could be hiding in the notch?](examples/cvxpy) Two nonnegative spectra match all 48 noisy readings, yet their powers in a 0.4 nm band differ by a factor of 3.24. The example finds both extremes with CVXPY and includes the spectra as a CSV.
+
 ## Inspect one channel
 
 Choose **Isolate channel** below the matrix. The 128 bars show one interferometer’s response at each bin center. Multiply each response by the corresponding input power, then sum those products to get the displayed **Before noise** signal. Try channel 0, where every response is +1. Its noiseless signal equals the normalized input power.
