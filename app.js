@@ -11,7 +11,7 @@ const messages = {
     strength: "Regularization", smooth: "Smooth", sparse: "Sparse",
     spectrum: "Power in each wavelength bin", truth: "Show input", input: "Input",
     recovered: "Recovered", error: "Relative L² error", peak: "Peak bin",
-    rms: "RMS", maxDelay: "Max. ΔL", matrix: "Chip response",
+    rms: "RMS", belowFloor: "&lt;0.001", maxDelay: "Max. ΔL", matrix: "Chip response",
     interferogram: "Readout", balanced: "Measured", fitted: "Fit", increment: "Step",
     footer: "128 equal frequency bins. Each reading is the difference between two detector outputs.",
     limits: "Ideal calibration. No thermal drift.",
@@ -46,7 +46,7 @@ const messages = {
     phase: "相位误差 σ", noise: "读出噪声 σ", random: "重新采样", recovery: "光谱重建",
     calibration: "使用校准矩阵", strength: "正则化强度", smooth: "平滑", sparse: "稀疏",
     spectrum: "各谱点的功率占比", truth: "显示输入光谱", input: "输入", recovered: "重建",
-    error: "相对 L² 误差", peak: "最强谱点", rms: "均方根误差", maxDelay: "最大臂长差",
+    error: "相对 L² 误差", peak: "最强谱点", rms: "均方根误差", belowFloor: "&lt;0.001", maxDelay: "最大臂长差",
     matrix: "芯片响应矩阵", interferogram: "差分读数", balanced: "测量值", fitted: "拟合值", increment: "臂长差步长",
     footer: "光谱按频率等分为 128 份，每个通道记录两个探测器的读数之差。",
     limits: "假设校准准确，忽略热漂移。", strip: "重建光谱伪彩色图，1546–1554 nm", single: "展开单通道", all: "显示矩阵",
@@ -80,6 +80,7 @@ let state = { ...defaults }, custom, data, selected = 8, cursor = null, visible 
 let showRow = false;
 const t = key => messages[lang][key];
 const groups = { kind: ["pair", "comb", "band", "dip"], count: [16, 32, 48, 64, 96, 128], method: ["smooth", "sparse"] };
+
 function spark(key) {
   const v = O.source(key, 1.4);
   const scale = 17 / Math.max(...v);
@@ -161,7 +162,9 @@ function run() {
   $("analysis").style.setProperty("--channels",state.count);
   $("error").innerHTML = (data.error * 100).toFixed(2) + "<small>%</small>";
   $("peak").innerHTML = Math.max(...data.x) > 0 ? max.toFixed(2) + " <small>nm</small>" : "—";
-  $("rms").innerHTML = (data.residual * 100).toFixed(3) + "<small>%</small>";
+  // Keep three decimals, but a positive residual that would print as 0.000 shows the smallest shown step instead.
+  const rms = data.residual * 100, rmsText = rms === 0 ? "0.000" : rms.toFixed(3) === "0.000" ? t("belowFloor") : rms.toFixed(3);
+  $("rms").innerHTML = rmsText + "<small>%</small>";
   $("delay").innerHTML = ((state.count - 1) * O.step / 1000).toFixed(3) + " <small>mm</small>";
   paint();
 }
