@@ -1,6 +1,6 @@
 # FringeLab
 
-[Open the spectrometer](https://luyan3.github.io/fringe-lab/) · [中文实验](https://luyan3.github.io/fringe-lab/?lang=zh) · [中文指南](docs/zh-CN.md)
+[Open the spectrometer](https://luyan3.github.io/fringe-lab/) · [中文实验](https://luyan3.github.io/fringe-lab/?lang=zh) · [中文指南](docs/zh-CN.md) · [8 photonics labs · 硅光实验手册](https://luyan3.github.io/mzi-studio/labs/#fringe-lab)
 
 The simulated chip uses an array of Mach–Zehnder interferometers (MZIs) to recover a spectrum between 1546 and 1554 nm. Each row in the chip response image corresponds to one detector pair. Its signed reading is on the right.
 
