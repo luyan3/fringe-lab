@@ -17,7 +17,9 @@ Download the repository, extract it and open **[index.html](index.html)** in a c
 3. Choose **Notches** and compare smooth and sparse penalties. A low readout residual can coexist with a poor spectral estimate.
 4. Point to a row of the response matrix, tap it, or use the up and down arrow keys. The bar on the right is the measured signal, with a black tick for its fit. Its sign tells you which complementary detector is brighter.
 
-[How can the readout show 0.000% RMS with 50.08% spectral error?](https://github.com/luyan3/fringe-lab/issues/1) · 读出残差接近零，光谱为什么还会差这么多？
+**Try a near-perfect fit with a poor spectrum.** Reset, choose **Notches**, set **Readout noise σ** to 4.00% and drag **Regularization** to 0. The RMS residual across 48 readings is `<0.001%`, yet the 128-bin spectrum has 50.08% relative error. Without resampling, raise regularization to 100. The RMS rises to 0.913% while the spectral error falls to 41.85%.
+
+[Why the display used to show zero](https://github.com/luyan3/fringe-lab/issues/1) · [读出残差接近零，光谱为什么还会差这么多？](docs/zh-CN.md#读出残差和光谱误差)
 
 ## Inspect one channel
 
