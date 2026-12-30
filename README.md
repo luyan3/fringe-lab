@@ -1,21 +1,27 @@
 # FringeLab
 
-**[Open the live spectrometer · 在线实验](https://luyan3.github.io/fringe-lab/)**
+[Open the spectrometer](https://luyan3.github.io/fringe-lab/) · [中文实验](https://luyan3.github.io/fringe-lab/?lang=zh) · [中文指南](docs/zh-CN.md)
 
-**Can a chip with 16 detector pairs resolve a doublet?** Change the interferometer count, watch the signed readouts move, then reconstruct a spectrum with or without phase calibration.
+The simulated chip uses an array of Mach–Zehnder interferometers (MZIs) to recover a spectrum between 1546 and 1554 nm. Each row in the chip response image corresponds to one detector pair. Its signed reading is on the right.
 
-[中文指南](docs/zh-CN.md) · 片上傅里叶变换光谱仪仿真实验。可导入光谱，切换矩阵校准，对比平滑与稀疏重建。所有计算在本机完成。
+在片上傅里叶变换光谱仪中，每个通道都能接收到多个波长的光。点「展开单通道」，可以看出哪些波长让差分读数增大，哪些让它减小。网页支持导入光谱，所有计算都在本机完成。
 
-![FringeLab reconstructing a synthetic optical comb from 64 balanced MZI signals](docs/preview.png)
+![FringeLab reconstructing a synthetic optical comb from 64 balanced MZI signals, with the response of channel 8 expanded below](docs/preview.png)
 
 ## Run it locally
 
 Download the repository, extract it and open **[index.html](index.html)** in a current browser. No server, build step, account or external assets required. The **中文** button switches languages.
 
-1. Start with the doublet and choose **64** channels. Toggle **Use calibrated matrix**. The simulated readings stay fixed while the reconstruction changes.
-2. Set the line separation to **0.36 nm**. Switch between **16** and **96** channels. Compare each recovery with the input. Click the input legend to hide it.
+1. Start with the doublet and choose **64** channels. Turn **Use calibrated matrix** off, then on again. For the default seed 17 the relative spectral error falls from 22.89% to 2.46% with the same readings.
+2. Set the line spacing to **0.36 nm**. Switch between **16** and **96** channels. Watch the valley between the peaks. Clear **Show input** to hide the dashed reference.
 3. Choose **Notches** and compare smooth and sparse penalties. A low readout residual can coexist with a poor spectral estimate.
-4. Hover over an interferogram bar to find its row in the chip response matrix. The sign indicates which complementary detector is brighter.
+4. Point to a row of the response matrix, tap it, or use the up and down arrow keys. The bar on the right is the measured signal, with a black tick for its fit. Its sign tells you which complementary detector is brighter.
+
+## Inspect one channel
+
+Choose **Isolate channel** below the matrix. The 128 bars show one interferometer’s response at each bin center. Multiply each response by the corresponding input power, then sum those products to get the displayed **Before noise** signal. Try channel 0, where every response is +1. Its noiseless signal equals the normalized input power.
+
+The strip under the spectrum maps infrared wavelengths to false colors. Brightness scales with the square root of each recovered bin power relative to the maximum. The plot above it uses a linear scale. The two peak labels identify the largest bin of each trace separately. Point to a bin or focus the plot and use the left and right arrow keys to compare both values at the same wavelength.
 
 ## Try your own spectrum
 
