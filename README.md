@@ -17,6 +17,8 @@ Download the repository, extract it and open **[index.html](index.html)** in a c
 3. Choose **Notches** and compare smooth and sparse penalties. A low readout residual can coexist with a poor spectral estimate.
 4. Point to a row of the response matrix, tap it, or use the up and down arrow keys. The bar on the right is the measured signal, with a black tick for its fit. Its sign tells you which complementary detector is brighter.
 
+[How can the readout show 0.000% RMS with 50.08% spectral error?](https://github.com/luyan3/fringe-lab/issues/1) · 读出残差接近零，光谱为什么还会差这么多？
+
 ## Inspect one channel
 
 Choose **Isolate channel** below the matrix. The 128 bars show one interferometer’s response at each bin center. Multiply each response by the corresponding input power, then sum those products to get the displayed **Before noise** signal. Try channel 0, where every response is +1. Its noiseless signal equals the normalized input power.
