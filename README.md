@@ -89,3 +89,7 @@ The following papers describe physical devices and reconstruction methods that m
 - [Velasco et al., Optics Letters 38, 706–708 (2013)](https://pubmed.ncbi.nlm.nih.gov/23455272/) describe an array of silicon spiral waveguides with transformation-matrix calibration.
 - [Podmore et al., Optics Letters 42, 1440–1443 (2017)](https://opg.optica.org/ol/abstract.cfm?uri=ol-42-7-1440) study sparse recovery from subsets of an on-chip interferogram.
 - [Temperature dependence mitigation in stationary Fourier-transform on-chip spectrometers](https://opg.optica.org/ol/abstract.cfm?uri=ol-42-11-2239) explains why drift can matter in a real device.
+
+## License
+
+[MIT](LICENSE) © 2026 luyan3.
